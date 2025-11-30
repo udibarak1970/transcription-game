@@ -60,6 +60,57 @@
             margin-bottom: 20px;
         }
 
+        .timer-container {
+            text-align: center;
+            margin-bottom: 20px;
+            padding: 10px;
+            background: #fff3cd;
+            border-radius: 10px;
+            border: 2px solid #ffc107;
+        }
+
+        .timer-label {
+            font-size: 1em;
+            color: #856404;
+            margin-bottom: 5px;
+        }
+
+        .timer-display {
+            font-size: 2em;
+            font-weight: bold;
+            color: #856404;
+            font-family: 'Courier New', monospace;
+        }
+
+        .timer-display.warning {
+            color: #dc3545;
+            animation: pulse 1s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        .time-up-message {
+            text-align: center;
+            font-size: 2em;
+            font-weight: bold;
+            color: #dc3545;
+            background: #f8d7da;
+            border: 3px solid #dc3545;
+            border-radius: 10px;
+            padding: 20px;
+            margin: 20px 0;
+            animation: shake 0.5s;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-10px); }
+            75% { transform: translateX(10px); }
+        }
+
         .stage {
             display: none;
         }
@@ -523,6 +574,11 @@
         <div class="stage active" id="stage1">
             <div class="stage-title">שלב 1 – שיעתוק (DNA → mRNA)</div>
 
+            <div class="timer-container" id="timerContainer1">
+                <div class="timer-label">זמן נותר:</div>
+                <div class="timer-display" id="timer1">05:00</div>
+            </div>
+
             <div class="sequence-container">
                 <div class="sequence-label">רצף DNA:</div>
                 <div class="dna-sequence" id="dnaSequence"></div>
@@ -551,6 +607,11 @@
         <!-- Stage 2: Translation -->
         <div class="stage" id="stage2">
             <div class="stage-title">שלב 2 – תרגום (mRNA → חלבון)</div>
+
+            <div class="timer-container" id="timerContainer2">
+                <div class="timer-label">זמן נותר:</div>
+                <div class="timer-display" id="timer2">05:00</div>
+            </div>
 
             <div class="sequence-container">
                 <div class="sequence-label">רצף mRNA (מחולק לקודונים):</div>
@@ -616,6 +677,17 @@
         let CODONS = [];
         let CORRECT_AMINO_ACIDS = [];
 
+        // Timer state
+        const TIMER_DURATION = 300; // 5 minutes in seconds
+        let timer1Interval = null;
+        let timer2Interval = null;
+        let timer1Seconds = TIMER_DURATION;
+        let timer2Seconds = TIMER_DURATION;
+        let stage1ElapsedTime = 0; // Time taken for stage 1 (in seconds)
+        let stage2ElapsedTime = 0; // Time taken for stage 2 (in seconds)
+        let stage1Completed = false;
+        let stage2Completed = false;
+
         // Generate random DNA base (A, T, G, or C)
         function getRandomBase() {
             const bases = ['A', 'T', 'G', 'C'];
@@ -678,12 +750,101 @@
             return formatted;
         }
 
+        // Timer functions
+        function formatTime(seconds) {
+            const mins = Math.floor(seconds / 60);
+            const secs = seconds % 60;
+            return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+        }
+
+        function startTimer1() {
+            clearTimer1();
+            timer1Seconds = TIMER_DURATION;
+            stage1ElapsedTime = 0;
+            stage1Completed = false;
+            updateTimerDisplay(1, timer1Seconds);
+            
+            timer1Interval = setInterval(() => {
+                timer1Seconds--;
+                stage1ElapsedTime++;
+                updateTimerDisplay(1, timer1Seconds);
+                
+                if (timer1Seconds <= 0) {
+                    timeUp(1);
+                } else if (timer1Seconds <= 30) {
+                    document.getElementById('timer1').classList.add('warning');
+                }
+            }, 1000);
+        }
+
+        function startTimer2() {
+            clearTimer2();
+            timer2Seconds = TIMER_DURATION;
+            stage2ElapsedTime = 0;
+            stage2Completed = false;
+            updateTimerDisplay(2, timer2Seconds);
+            
+            timer2Interval = setInterval(() => {
+                timer2Seconds--;
+                stage2ElapsedTime++;
+                updateTimerDisplay(2, timer2Seconds);
+                
+                if (timer2Seconds <= 0) {
+                    timeUp(2);
+                } else if (timer2Seconds <= 30) {
+                    document.getElementById('timer2').classList.add('warning');
+                }
+            }, 1000);
+        }
+
+        function clearTimer1() {
+            if (timer1Interval) {
+                clearInterval(timer1Interval);
+                timer1Interval = null;
+            }
+            document.getElementById('timer1').classList.remove('warning');
+        }
+
+        function clearTimer2() {
+            if (timer2Interval) {
+                clearInterval(timer2Interval);
+                timer2Interval = null;
+            }
+            document.getElementById('timer2').classList.remove('warning');
+        }
+
+        function updateTimerDisplay(stage, seconds) {
+            const timerElement = document.getElementById(`timer${stage}`);
+            timerElement.textContent = formatTime(seconds);
+        }
+
+        function timeUp(stage) {
+            if (stage === 1) {
+                clearTimer1();
+            } else {
+                clearTimer2();
+            }
+            
+            // Show time up message
+            const stageElement = document.getElementById(`stage${stage}`);
+            const timeUpMsg = document.createElement('div');
+            timeUpMsg.className = 'time-up-message';
+            timeUpMsg.textContent = 'נגמר הזמן !';
+            stageElement.insertBefore(timeUpMsg, stageElement.firstChild.nextSibling);
+            
+            // Reset game after 2 seconds
+            setTimeout(() => {
+                restartGame();
+            }, 2000);
+        }
+
         // Initialize game
         function init() {
             generateNewSequence();
             setupStage1();
             setupStage2();
             updateProgress();
+            startTimer1();
         }
 
         // Generate new DNA sequence and calculate mRNA/amino acids
@@ -934,6 +1095,13 @@
             });
 
             if (allFilled && allCorrect && mrnaAnswer.length === CORRECT_MRNA.length) {
+                // Stop timer for stage 1
+                if (!stage1Completed) {
+                    stage1Completed = true;
+                    clearTimer1();
+                    // stage1ElapsedTime is already being tracked correctly in the interval
+                }
+                
                 feedback.textContent = 'כל הכבוד! השעתוק נכון.';
                 feedback.className = 'feedback success';
                 stage1Checked = true;
@@ -970,12 +1138,14 @@
         }
 
         function goToStage2() {
+            clearTimer1();
             currentStage = 2;
             document.getElementById('stage1').classList.remove('active');
             document.getElementById('stage2').classList.add('active');
             document.getElementById('mrnaSequence').textContent = formatMRNA(CORRECT_MRNA);
             setupStage2();
             updateProgress();
+            startTimer2();
         }
 
         function checkStage2() {
@@ -1001,13 +1171,24 @@
 
             if (allCorrect && aminoAcidAnswers.length === CORRECT_AMINO_ACIDS.length &&
                 aminoAcidAnswers.every((aa, i) => aa === CORRECT_AMINO_ACIDS[i])) {
+                // Stop timer for stage 2
+                if (!stage2Completed) {
+                    stage2Completed = true;
+                    clearTimer2();
+                    // stage2ElapsedTime is already being tracked correctly in the interval
+                }
+                
+                // Calculate total time
+                const totalTimeSeconds = stage1ElapsedTime + stage2ElapsedTime;
+                const totalTimeFormatted = formatTime(totalTimeSeconds);
+                
                 feedback.innerHTML = '<div style="font-size: 1.5em; margin-bottom: 10px;">חלבון מלא! השלמתם בהצלחה את השיעתוק והתרגום.</div>';
                 feedback.className = 'feedback success';
                 stage2Checked = true;
 
                 // Show final result
                 setTimeout(() => {
-                    showFinalResult();
+                    showFinalResult(totalTimeFormatted);
                 }, 500);
             } else {
                 feedback.textContent = 'יש טעויות. נסו שוב.';
@@ -1031,13 +1212,14 @@
             }
         }
 
-        function showFinalResult() {
+        function showFinalResult(totalTime) {
             const finalResult = document.createElement('div');
             finalResult.className = 'final-result';
             finalResult.innerHTML = `
                 <h2>🎉 כל הכבוד! 🎉</h2>
                 <div>השלמתם בהצלחה את השיעתוק והתרגום.</div>
                 <div class="peptide-chain">שרשרת החלבון: ${CORRECT_AMINO_ACIDS.join(' – ')}</div>
+                <div style="margin-top: 20px; font-size: 1.3em; font-weight: bold;">הזמן שלך להשלמת המשימה היה: ${totalTime}</div>
             `;
             
             const container = document.querySelector('.container');
@@ -1046,11 +1228,24 @@
         }
 
         function restartGame() {
+            clearTimer1();
+            clearTimer2();
+            
+            // Remove time-up messages if any
+            const timeUpMsg1 = document.querySelector('#stage1 .time-up-message');
+            if (timeUpMsg1) timeUpMsg1.remove();
+            const timeUpMsg2 = document.querySelector('#stage2 .time-up-message');
+            if (timeUpMsg2) timeUpMsg2.remove();
+            
             currentStage = 1;
             mrnaAnswer = [];
             aminoAcidAnswers = [];
             stage1Checked = false;
             stage2Checked = false;
+            stage1ElapsedTime = 0;
+            stage2ElapsedTime = 0;
+            stage1Completed = false;
+            stage2Completed = false;
 
             // Generate new sequence
             generateNewSequence();
@@ -1062,6 +1257,7 @@
             resetStage1();
             resetStage2();
             updateProgress();
+            startTimer1();
 
             const finalResult = document.querySelector('.final-result');
             if (finalResult) {
