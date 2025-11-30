@@ -1,0 +1,1080 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>מי ישלים את הקודון?</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            direction: rtl;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+        }
+
+        h1 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 2.5em;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 1.2em;
+        }
+
+        .instructions {
+            background: #f0f4ff;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            border-right: 4px solid #667eea;
+            font-size: 1.1em;
+            line-height: 1.6;
+        }
+
+        .progress {
+            text-align: center;
+            font-size: 1.3em;
+            font-weight: bold;
+            color: #667eea;
+            margin-bottom: 20px;
+        }
+
+        .stage {
+            display: none;
+        }
+
+        .stage.active {
+            display: block;
+        }
+
+        .stage-title {
+            font-size: 1.8em;
+            color: #333;
+            margin-bottom: 20px;
+            text-align: center;
+            padding-bottom: 10px;
+            border-bottom: 3px solid #667eea;
+        }
+
+        .sequence-container {
+            background: #f9f9f9;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+
+        .sequence-label {
+            font-weight: bold;
+            font-size: 1.2em;
+            margin-bottom: 15px;
+            color: #333;
+        }
+
+        .dna-sequence {
+            font-family: 'Courier New', monospace;
+            font-size: 2em;
+            letter-spacing: 0.3em;
+            text-align: center;
+            padding: 15px;
+            background: white;
+            border-radius: 8px;
+            color: #2c3e50;
+        }
+
+        .mrna-slots {
+            display: flex;
+            justify-content: center;
+            gap: 5px;
+            flex-wrap: nowrap;
+            margin: 20px 0;
+            overflow-x: auto;
+            min-width: 100%;
+            padding: 5px 0;
+        }
+
+        .mrna-slot {
+            width: 40px;
+            height: 50px;
+            border: 3px dashed #999;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5em;
+            font-weight: bold;
+            background: white;
+            cursor: pointer;
+            transition: all 0.3s;
+            flex-shrink: 0;
+        }
+
+        .mrna-dash {
+            width: 20px;
+            height: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5em;
+            font-weight: bold;
+            color: #666;
+            flex-shrink: 0;
+        }
+
+        .mrna-slot.filled {
+            border: 3px solid #667eea;
+            background: #e8ecff;
+        }
+
+        .mrna-slot.correct {
+            background: #d4edda;
+            border-color: #28a745;
+            color: #155724;
+        }
+
+        .mrna-slot.incorrect {
+            background: #f8d7da;
+            border-color: #dc3545;
+            color: #721c24;
+        }
+
+        .nucleotides {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin: 30px 0;
+            flex-wrap: wrap;
+        }
+
+        .nucleotide-btn {
+            width: 80px;
+            height: 80px;
+            font-size: 2em;
+            font-weight: bold;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        .nucleotide-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 12px rgba(0,0,0,0.2);
+        }
+
+        .nucleotide-btn:active {
+            transform: translateY(0);
+        }
+
+        .nucleotide-btn[data-base="A"] {
+            background: #ff6b6b;
+            color: white;
+        }
+
+        .nucleotide-btn[data-base="U"] {
+            background: #4ecdc4;
+            color: white;
+        }
+
+        .nucleotide-btn[data-base="C"] {
+            background: #ffe66d;
+            color: #333;
+        }
+
+        .nucleotide-btn[data-base="G"] {
+            background: #95e1d3;
+            color: #333;
+        }
+
+        .nucleotide-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .buttons {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin: 30px 0;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 15px 30px;
+            font-size: 1.2em;
+            font-weight: bold;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(0,0,0,0.2);
+        }
+
+        .btn-check {
+            background: #28a745;
+            color: white;
+        }
+
+        .btn-reset {
+            background: #ffc107;
+            color: #333;
+        }
+
+        .btn-next {
+            background: #667eea;
+            color: white;
+        }
+
+        .btn-restart {
+            background: #dc3545;
+            color: white;
+        }
+
+        .feedback {
+            text-align: center;
+            font-size: 1.3em;
+            font-weight: bold;
+            margin: 20px 0;
+            padding: 15px;
+            border-radius: 10px;
+            min-height: 50px;
+        }
+
+        .feedback.success {
+            background: #d4edda;
+            color: #155724;
+            border: 2px solid #28a745;
+        }
+
+        .feedback.error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 2px solid #dc3545;
+        }
+
+        .codons-wrapper {
+            display: flex;
+            gap: 20px;
+            margin: 30px 0;
+            align-items: flex-start;
+            flex-wrap: wrap;
+        }
+
+        .codons-container {
+            flex: 1;
+            min-width: 300px;
+        }
+
+        .codon-table-container {
+            flex: 0 0 auto;
+            background: #f9f9f9;
+            border-radius: 10px;
+            padding: 15px;
+            max-width: 450px;
+            border: 2px solid #667eea;
+            max-height: 600px;
+            overflow-y: auto;
+        }
+
+        .codon-table-title {
+            text-align: center;
+            font-weight: bold;
+            font-size: 1.2em;
+            color: #333;
+            margin-bottom: 15px;
+        }
+
+        .codon-table {
+            direction: ltr;
+            text-align: left;
+        }
+
+        .codon-cell {
+            padding: 6px 4px;
+            text-align: center;
+            border: 1px solid #ddd;
+            background: white;
+            cursor: pointer;
+            transition: all 0.2s;
+            position: relative;
+            border-radius: 3px;
+            min-height: 45px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .codon-cell:hover {
+            background: #e8ecff;
+            transform: scale(1.05);
+            z-index: 1;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+        }
+
+        .codon-code {
+            font-family: 'Courier New', monospace;
+            font-weight: bold;
+            color: #2c3e50;
+            font-size: 0.85em;
+            margin-bottom: 2px;
+        }
+
+        .codon-amino {
+            font-size: 0.7em;
+            color: #555;
+            font-weight: 500;
+        }
+
+        .codon-cell.base-A {
+            background: #ffb3ba;
+        }
+
+        .codon-cell.base-U {
+            background: #bae1ff;
+        }
+
+        .codon-cell.base-C {
+            background: #ffffba;
+        }
+
+        .codon-cell.base-G {
+            background: #baffc9;
+        }
+
+        .codon-cell.start {
+            border: 2px solid #28a745;
+            box-shadow: 0 0 5px rgba(40, 167, 69, 0.5);
+        }
+
+        .codon-cell.stop {
+            border: 2px solid #dc3545;
+            box-shadow: 0 0 5px rgba(220, 53, 69, 0.5);
+        }
+
+        .codon-group {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 20px;
+            margin: 20px 0;
+            padding: 20px;
+            background: #f9f9f9;
+            border-radius: 10px;
+            flex-wrap: wrap;
+        }
+
+        .codon-display {
+            font-family: 'Courier New', monospace;
+            font-size: 1.8em;
+            font-weight: bold;
+            padding: 10px 20px;
+            background: white;
+            border-radius: 8px;
+            min-width: 120px;
+            text-align: center;
+            color: #2c3e50;
+        }
+
+        .amino-acid-select {
+            padding: 12px 20px;
+            font-size: 1.2em;
+            border: 3px solid #667eea;
+            border-radius: 8px;
+            background: white;
+            cursor: pointer;
+            min-width: 150px;
+            text-align: center;
+        }
+
+        .amino-acid-select.correct {
+            background: #d4edda;
+            border-color: #28a745;
+            color: #155724;
+        }
+
+        .amino-acid-select.incorrect {
+            background: #f8d7da;
+            border-color: #dc3545;
+            color: #721c24;
+        }
+
+        .final-result {
+            text-align: center;
+            padding: 30px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 15px;
+            margin: 30px 0;
+        }
+
+        .final-result h2 {
+            font-size: 2em;
+            margin-bottom: 20px;
+        }
+
+        .peptide-chain {
+            font-size: 1.8em;
+            font-weight: bold;
+            margin-top: 20px;
+            padding: 20px;
+            background: rgba(255,255,255,0.2);
+            border-radius: 10px;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 20px;
+            }
+
+            h1 {
+                font-size: 1.8em;
+            }
+
+            .dna-sequence {
+                font-size: 1.5em;
+                letter-spacing: 0.2em;
+            }
+
+            .mrna-slot {
+                width: 35px;
+                height: 45px;
+                font-size: 1.2em;
+            }
+
+            .mrna-dash {
+                width: 15px;
+                height: 45px;
+                font-size: 1.2em;
+            }
+
+            .nucleotide-btn {
+                width: 70px;
+                height: 70px;
+                font-size: 1.5em;
+            }
+
+            .codon-group {
+                flex-direction: column;
+            }
+
+            .codons-wrapper {
+                flex-direction: column;
+            }
+
+            .codon-table-container {
+                max-width: 100%;
+                max-height: 400px;
+            }
+
+            .codon-cell {
+                min-height: 40px;
+                padding: 4px 2px;
+            }
+
+            .codon-code {
+                font-size: 0.75em;
+            }
+
+            .codon-amino {
+                font-size: 0.65em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>מי ישלים את הקודון?</h1>
+        <div class="subtitle">משחק לימודי על שיעתוק ותרגום</div>
+
+        <div class="instructions">
+            במשחק זה נלמד כיצד מידע עובר מדנ"א ל-RNA שליח, ומשם לחלבון. 
+            בשלב הראשון נבצע שיעתוק (DNA → mRNA), ובשלב השני נבצע תרגום (mRNA → חלבון).
+        </div>
+
+        <div class="progress" id="progress">שלב: 1/2</div>
+
+        <!-- Stage 1: Transcription -->
+        <div class="stage active" id="stage1">
+            <div class="stage-title">שלב 1 – שיעתוק (DNA → mRNA)</div>
+
+            <div class="sequence-container">
+                <div class="sequence-label">רצף DNA:</div>
+                <div class="dna-sequence" id="dnaSequence"></div>
+            </div>
+
+            <div class="sequence-container">
+                <div class="sequence-label">בנו את רצף mRNA:</div>
+                <div class="mrna-slots" id="mrnaSlots"></div>
+            </div>
+
+            <div class="nucleotides" id="nucleotides">
+                <button class="nucleotide-btn" data-base="A">A</button>
+                <button class="nucleotide-btn" data-base="U">U</button>
+                <button class="nucleotide-btn" data-base="C">C</button>
+                <button class="nucleotide-btn" data-base="G">G</button>
+            </div>
+
+            <div class="feedback" id="feedback1"></div>
+
+            <div class="buttons">
+                <button class="btn btn-check" id="checkBtn1">בדיקה</button>
+                <button class="btn btn-reset" id="resetBtn1">איפוס</button>
+            </div>
+        </div>
+
+        <!-- Stage 2: Translation -->
+        <div class="stage" id="stage2">
+            <div class="stage-title">שלב 2 – תרגום (mRNA → חלבון)</div>
+
+            <div class="sequence-container">
+                <div class="sequence-label">רצף mRNA (מחולק לקודונים):</div>
+                <div class="dna-sequence" id="mrnaSequence"></div>
+            </div>
+
+            <div class="codons-wrapper">
+                <div class="codons-container" id="codonsContainer"></div>
+                <div class="codon-table-container">
+                    <div class="codon-table-title">טבלת קודונים</div>
+                    <div class="codon-table" id="codonTable"></div>
+                </div>
+            </div>
+
+            <div class="feedback" id="feedback2"></div>
+
+            <div class="buttons">
+                <button class="btn btn-check" id="checkBtn2">בדיקה</button>
+                <button class="btn btn-reset" id="resetBtn2">איפוס</button>
+                <button class="btn btn-restart" id="restartBtn">התחל מחדש</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Complete codon table
+        const CODON_TABLE = {
+            "UUU": "Phe", "UUC": "Phe",
+            "UUA": "Leu", "UUG": "Leu",
+            "CUU": "Leu", "CUC": "Leu", "CUA": "Leu", "CUG": "Leu",
+            "AUU": "Ile", "AUC": "Ile", "AUA": "Ile",
+            "AUG": "Met",
+            "GUU": "Val", "GUC": "Val", "GUA": "Val", "GUG": "Val",
+            "UCU": "Ser", "UCC": "Ser", "UCA": "Ser", "UCG": "Ser",
+            "CCU": "Pro", "CCC": "Pro", "CCA": "Pro", "CCG": "Pro",
+            "ACU": "Thr", "ACC": "Thr", "ACA": "Thr", "ACG": "Thr",
+            "GCU": "Ala", "GCC": "Ala", "GCA": "Ala", "GCG": "Ala",
+            "UAU": "Tyr", "UAC": "Tyr",
+            "UAA": "Stop", "UAG": "Stop",
+            "CAU": "His", "CAC": "His",
+            "CAA": "Gln", "CAG": "Gln",
+            "AAU": "Asn", "AAC": "Asn",
+            "AAA": "Lys", "AAG": "Lys",
+            "GAU": "Asp", "GAC": "Asp",
+            "GAA": "Glu", "GAG": "Glu",
+            "UGU": "Cys", "UGC": "Cys",
+            "UGA": "Stop",
+            "UGG": "Trp",
+            "CGU": "Arg", "CGC": "Arg", "CGA": "Arg", "CGG": "Arg",
+            "AGU": "Ser", "AGC": "Ser",
+            "AGA": "Arg", "AGG": "Arg",
+            "GGU": "Gly", "GGC": "Gly", "GGA": "Gly", "GGG": "Gly"
+        };
+
+        // Game state
+        let currentStage = 1;
+        let mrnaAnswer = [];
+        let aminoAcidAnswers = [];
+        let stage1Checked = false;
+        let stage2Checked = false;
+        let DNA_SEQUENCE = "";
+        let CORRECT_MRNA = "";
+        let CODONS = [];
+        let CORRECT_AMINO_ACIDS = [];
+
+        // Generate random DNA base (A, T, G, or C)
+        function getRandomBase() {
+            const bases = ['A', 'T', 'G', 'C'];
+            return bases[Math.floor(Math.random() * bases.length)];
+        }
+
+        // Generate 5 random triplets (15 bases total)
+        function generateRandomDNA() {
+            let dna = "";
+            for (let i = 0; i < 5; i++) {
+                for (let j = 0; j < 3; j++) {
+                    dna += getRandomBase();
+                }
+            }
+            return dna;
+        }
+
+        // Transcribe DNA to mRNA
+        function transcribeDNA(dna) {
+            const transcriptionMap = {
+                'A': 'U',
+                'T': 'A',
+                'C': 'G',
+                'G': 'C'
+            };
+            return dna.split('').map(base => transcriptionMap[base]).join('');
+        }
+
+        // Split mRNA into codons
+        function splitIntoCodons(mrna) {
+            const codons = [];
+            for (let i = 0; i < mrna.length; i += 3) {
+                codons.push(mrna.substring(i, i + 3));
+            }
+            return codons;
+        }
+
+        // Translate codons to amino acids
+        function translateCodons(codons) {
+            return codons.map(codon => CODON_TABLE[codon] || "Unknown");
+        }
+
+        // Format DNA sequence with spaces between triplets
+        function formatDNA(dna) {
+            let formatted = "";
+            for (let i = 0; i < dna.length; i += 3) {
+                if (i > 0) formatted += " ";
+                formatted += dna.substring(i, i + 3);
+            }
+            return formatted;
+        }
+
+        // Format mRNA sequence with spaces between codons
+        function formatMRNA(mrna) {
+            let formatted = "";
+            for (let i = 0; i < mrna.length; i += 3) {
+                if (i > 0) formatted += " ";
+                formatted += mrna.substring(i, i + 3);
+            }
+            return formatted;
+        }
+
+        // Initialize game
+        function init() {
+            generateNewSequence();
+            setupStage1();
+            setupStage2();
+            updateProgress();
+        }
+
+        // Generate new DNA sequence and calculate mRNA/amino acids
+        function generateNewSequence() {
+            DNA_SEQUENCE = generateRandomDNA();
+            CORRECT_MRNA = transcribeDNA(DNA_SEQUENCE);
+            CODONS = splitIntoCodons(CORRECT_MRNA);
+            CORRECT_AMINO_ACIDS = translateCodons(CODONS);
+            
+            // Update display
+            document.getElementById('dnaSequence').textContent = formatDNA(DNA_SEQUENCE);
+        }
+
+        let stage1Initialized = false;
+
+        function setupStage1() {
+            const mrnaSlots = document.getElementById('mrnaSlots');
+            mrnaSlots.innerHTML = '';
+            // Initialize array with correct length, filled with empty strings
+            mrnaAnswer = new Array(CORRECT_MRNA.length).fill('');
+
+            // Create slots in reverse order to match DNA direction in RTL layout
+            // This ensures mRNA sequence aligns with DNA sequence visually
+            for (let i = CORRECT_MRNA.length - 1; i >= 0; i--) {
+                const slot = document.createElement('div');
+                slot.className = 'mrna-slot';
+                slot.dataset.index = i;
+                slot.textContent = '';
+                slot.addEventListener('click', () => clearSlot(i));
+                mrnaSlots.appendChild(slot);
+                
+                // Add dash before every triplet (except before the last triplet)
+                // For 15 bases (indices 14 to 0): dashes before positions 11, 8, 5, 2
+                if (i % 3 === 0 && i > 0) {
+                    const dash = document.createElement('div');
+                    dash.className = 'mrna-dash';
+                    dash.textContent = '–';
+                    mrnaSlots.appendChild(dash);
+                }
+            }
+            
+            // Verify: should have CORRECT_MRNA.length slots and (CORRECT_MRNA.length / 3 - 1) dashes
+            const createdSlots = mrnaSlots.querySelectorAll('.mrna-slot').length;
+            const createdDashes = mrnaSlots.querySelectorAll('.mrna-dash').length;
+            if (createdSlots !== CORRECT_MRNA.length) {
+                console.error(`Slot count mismatch: expected ${CORRECT_MRNA.length}, created ${createdSlots}`);
+            }
+
+            // Setup nucleotide buttons (only once)
+            if (!stage1Initialized) {
+                document.querySelectorAll('.nucleotide-btn').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        const base = btn.dataset.base;
+                        addNucleotide(base);
+                    });
+                });
+
+                // Setup check and reset buttons (only once)
+                document.getElementById('checkBtn1').addEventListener('click', checkStage1);
+                document.getElementById('resetBtn1').addEventListener('click', resetStage1);
+                stage1Initialized = true;
+            }
+        }
+
+        let stage2Initialized = false;
+
+        function createCodonTable() {
+            const codonTable = document.getElementById('codonTable');
+            codonTable.innerHTML = '';
+            
+            const bases = ['U', 'C', 'A', 'G'];
+            
+            // Create a 4x4 grid for each first base
+            bases.forEach(firstBase => {
+                const section = document.createElement('div');
+                section.style.marginBottom = '10px';
+                
+                const sectionHeader = document.createElement('div');
+                sectionHeader.textContent = `ראשון: ${firstBase}`;
+                sectionHeader.style.fontWeight = 'bold';
+                sectionHeader.style.marginBottom = '5px';
+                sectionHeader.style.textAlign = 'center';
+                sectionHeader.style.padding = '5px';
+                sectionHeader.style.borderRadius = '5px';
+                
+                // Color code the section header
+                if (firstBase === 'A') sectionHeader.style.background = '#ffb3ba';
+                else if (firstBase === 'U') sectionHeader.style.background = '#bae1ff';
+                else if (firstBase === 'C') sectionHeader.style.background = '#ffffba';
+                else if (firstBase === 'G') sectionHeader.style.background = '#baffc9';
+                
+                section.appendChild(sectionHeader);
+                
+                const grid = document.createElement('div');
+                grid.style.display = 'grid';
+                grid.style.gridTemplateColumns = 'repeat(4, 1fr)';
+                grid.style.gap = '3px';
+                
+                // Create cells for all 16 combinations of second and third bases
+                bases.forEach(secondBase => {
+                    bases.forEach(thirdBase => {
+                        const codon = firstBase + secondBase + thirdBase;
+                        const aminoAcid = CODON_TABLE[codon] || '?';
+                        
+                        const cell = document.createElement('div');
+                        cell.className = 'codon-cell';
+                        
+                        // Color code by first base
+                        if (firstBase === 'A') cell.classList.add('base-A');
+                        else if (firstBase === 'U') cell.classList.add('base-U');
+                        else if (firstBase === 'C') cell.classList.add('base-C');
+                        else if (firstBase === 'G') cell.classList.add('base-G');
+                        
+                        // Mark start and stop codons
+                        if (codon === 'AUG') {
+                            cell.classList.add('start');
+                            cell.title = `${codon} → ${aminoAcid} (Start)`;
+                        } else if (aminoAcid === 'Stop') {
+                            cell.classList.add('stop');
+                            cell.title = `${codon} → ${aminoAcid}`;
+                        } else {
+                            cell.title = `${codon} → ${aminoAcid}`;
+                        }
+                        
+                        const codeDiv = document.createElement('div');
+                        codeDiv.className = 'codon-code';
+                        codeDiv.textContent = codon;
+                        
+                        const aminoDiv = document.createElement('div');
+                        aminoDiv.className = 'codon-amino';
+                        aminoDiv.textContent = aminoAcid;
+                        
+                        cell.appendChild(codeDiv);
+                        cell.appendChild(aminoDiv);
+                        
+                        grid.appendChild(cell);
+                    });
+                });
+                
+                section.appendChild(grid);
+                codonTable.appendChild(section);
+            });
+        }
+
+        function setupStage2() {
+            const codonsContainer = document.getElementById('codonsContainer');
+            codonsContainer.innerHTML = '';
+            aminoAcidAnswers = [];
+
+            // Create codon table
+            createCodonTable();
+
+            // Get all unique amino acids for dropdown
+            const allAminoAcids = [...new Set(Object.values(CODON_TABLE))].sort();
+
+            CODONS.forEach((codon, index) => {
+                const group = document.createElement('div');
+                group.className = 'codon-group';
+
+                const codonDisplay = document.createElement('div');
+                codonDisplay.className = 'codon-display';
+                codonDisplay.textContent = codon;
+                group.appendChild(codonDisplay);
+
+                const select = document.createElement('select');
+                select.className = 'amino-acid-select';
+                select.dataset.index = index;
+                
+                const defaultOption = document.createElement('option');
+                defaultOption.value = '';
+                defaultOption.textContent = 'בחר חומצת אמינו';
+                select.appendChild(defaultOption);
+
+                allAminoAcids.forEach(aa => {
+                    const option = document.createElement('option');
+                    option.value = aa;
+                    option.textContent = aa;
+                    select.appendChild(option);
+                });
+
+                select.addEventListener('change', () => {
+                    aminoAcidAnswers[index] = select.value;
+                });
+
+                group.appendChild(select);
+                codonsContainer.appendChild(group);
+            });
+
+            // Setup buttons (only once)
+            if (!stage2Initialized) {
+                document.getElementById('checkBtn2').addEventListener('click', checkStage2);
+                document.getElementById('resetBtn2').addEventListener('click', resetStage2);
+                document.getElementById('restartBtn').addEventListener('click', restartGame);
+                stage2Initialized = true;
+            }
+        }
+
+        function addNucleotide(base) {
+            const emptyIndex = mrnaAnswer.findIndex(val => val === undefined || val === '');
+            if (emptyIndex !== -1) {
+                mrnaAnswer[emptyIndex] = base;
+                updateMRNASlots();
+            }
+        }
+
+        function clearSlot(index) {
+            mrnaAnswer[index] = '';
+            updateMRNASlots();
+        }
+
+        function updateMRNASlots() {
+            const slots = document.querySelectorAll('.mrna-slot');
+            slots.forEach((slot) => {
+                const index = parseInt(slot.dataset.index);
+                const base = mrnaAnswer[index] || '';
+                slot.textContent = base;
+                if (base) {
+                    slot.classList.add('filled');
+                } else {
+                    slot.classList.remove('filled');
+                }
+                slot.classList.remove('correct', 'incorrect');
+            });
+        }
+
+        function checkStage1() {
+            const feedback = document.getElementById('feedback1');
+            let allCorrect = true;
+            let allFilled = true;
+
+            const slots = document.querySelectorAll('.mrna-slot');
+            slots.forEach((slot) => {
+                const index = parseInt(slot.dataset.index);
+                const studentAnswer = (mrnaAnswer[index] || '').trim().toUpperCase();
+                const correctAnswer = CORRECT_MRNA[index];
+
+                if (studentAnswer === '' || studentAnswer === undefined) {
+                    allFilled = false;
+                    slot.classList.remove('correct', 'incorrect');
+                } else if (studentAnswer === correctAnswer) {
+                    slot.classList.add('correct');
+                    slot.classList.remove('incorrect');
+                } else {
+                    slot.classList.add('incorrect');
+                    slot.classList.remove('correct');
+                    allCorrect = false;
+                }
+            });
+
+            if (allFilled && allCorrect && mrnaAnswer.length === CORRECT_MRNA.length) {
+                feedback.textContent = 'כל הכבוד! השעתוק נכון.';
+                feedback.className = 'feedback success';
+                stage1Checked = true;
+                
+                // Show next button
+                setTimeout(() => {
+                    const nextBtn = document.createElement('button');
+                    nextBtn.className = 'btn btn-next';
+                    nextBtn.textContent = 'המשך לשלב 2';
+                    nextBtn.addEventListener('click', goToStage2);
+                    document.getElementById('checkBtn1').parentElement.appendChild(nextBtn);
+                }, 500);
+            } else if (!allFilled) {
+                feedback.textContent = 'יש מקומות ריקים. מלאו את כל המקומות.';
+                feedback.className = 'feedback error';
+            } else {
+                feedback.textContent = 'יש טעויות. נסו שוב.';
+                feedback.className = 'feedback error';
+            }
+        }
+
+        function resetStage1() {
+            // Recreate slots with dashes (this will also reset mrnaAnswer)
+            setupStage1();
+            document.getElementById('feedback1').textContent = '';
+            document.getElementById('feedback1').className = 'feedback';
+            stage1Checked = false;
+            
+            // Remove next button if exists
+            const nextBtn = document.querySelector('.btn-next');
+            if (nextBtn) {
+                nextBtn.remove();
+            }
+        }
+
+        function goToStage2() {
+            currentStage = 2;
+            document.getElementById('stage1').classList.remove('active');
+            document.getElementById('stage2').classList.add('active');
+            document.getElementById('mrnaSequence').textContent = formatMRNA(CORRECT_MRNA);
+            setupStage2();
+            updateProgress();
+        }
+
+        function checkStage2() {
+            const feedback = document.getElementById('feedback2');
+            let allCorrect = true;
+
+            const selects = document.querySelectorAll('.amino-acid-select');
+            selects.forEach((select, index) => {
+                const studentAnswer = aminoAcidAnswers[index] || '';
+                const correctAnswer = CORRECT_AMINO_ACIDS[index];
+
+                select.classList.remove('correct', 'incorrect');
+
+                if (studentAnswer === correctAnswer) {
+                    select.classList.add('correct');
+                } else if (studentAnswer) {
+                    select.classList.add('incorrect');
+                    allCorrect = false;
+                } else {
+                    allCorrect = false;
+                }
+            });
+
+            if (allCorrect && aminoAcidAnswers.length === CORRECT_AMINO_ACIDS.length &&
+                aminoAcidAnswers.every((aa, i) => aa === CORRECT_AMINO_ACIDS[i])) {
+                feedback.innerHTML = '<div style="font-size: 1.5em; margin-bottom: 10px;">חלבון מלא! השלמתם בהצלחה את השיעתוק והתרגום.</div>';
+                feedback.className = 'feedback success';
+                stage2Checked = true;
+
+                // Show final result
+                setTimeout(() => {
+                    showFinalResult();
+                }, 500);
+            } else {
+                feedback.textContent = 'יש טעויות. נסו שוב.';
+                feedback.className = 'feedback error';
+            }
+        }
+
+        function resetStage2() {
+            aminoAcidAnswers = [];
+            document.querySelectorAll('.amino-acid-select').forEach(select => {
+                select.value = '';
+                select.classList.remove('correct', 'incorrect');
+            });
+            document.getElementById('feedback2').textContent = '';
+            document.getElementById('feedback2').className = 'feedback';
+            stage2Checked = false;
+
+            const finalResult = document.querySelector('.final-result');
+            if (finalResult) {
+                finalResult.remove();
+            }
+        }
+
+        function showFinalResult() {
+            const finalResult = document.createElement('div');
+            finalResult.className = 'final-result';
+            finalResult.innerHTML = `
+                <h2>🎉 כל הכבוד! 🎉</h2>
+                <div>השלמתם בהצלחה את השיעתוק והתרגום.</div>
+                <div class="peptide-chain">שרשרת החלבון: ${CORRECT_AMINO_ACIDS.join(' – ')}</div>
+            `;
+            
+            const container = document.querySelector('.container');
+            const stage2 = document.getElementById('stage2');
+            container.insertBefore(finalResult, stage2.nextSibling);
+        }
+
+        function restartGame() {
+            currentStage = 1;
+            mrnaAnswer = [];
+            aminoAcidAnswers = [];
+            stage1Checked = false;
+            stage2Checked = false;
+
+            // Generate new sequence
+            generateNewSequence();
+
+            document.getElementById('stage1').classList.add('active');
+            document.getElementById('stage2').classList.remove('active');
+            
+            setupStage1();
+            resetStage1();
+            resetStage2();
+            updateProgress();
+
+            const finalResult = document.querySelector('.final-result');
+            if (finalResult) {
+                finalResult.remove();
+            }
+        }
+
+        function updateProgress() {
+            document.getElementById('progress').textContent = `שלב: ${currentStage}/2`;
+        }
+
+        // Start the game
+        init();
+    </script>
+</body>
+</html>
